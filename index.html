@@ -50,7 +50,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
 <section class="card">
 <div class="gift" id="gift">🎁</div>
 <h2 id="heading">Your Surprise Awaits!</h2>
-<p class="sub">Enter your name to unlock your special greeting.</p>
+<p class="sub" id="hint">Enter your name to unlock your special greeting.</p>
 <input id="name" placeholder="Enter your name here" maxlength="35">
 <button onclick="openGift()">🎁 Open My Surprise</button>
 <div id="message"></div>
@@ -88,6 +88,7 @@ function openGift(){
  if(!name){alert("Please enter your name first!");return;}
  document.getElementById("gift").textContent="🎉";
  document.getElementById("heading").textContent="Your Surprise is Open!";
+ document.getElementById("hint").textContent="❤️ Your special New Year wishes are here!";
  document.getElementById("message").innerHTML=
  "Dear "+escapeHTML(name)+", ❤️<br><br>"+
  "May 2027 bring new dreams, beautiful moments, endless happiness and success into your life.<br><br>"+
