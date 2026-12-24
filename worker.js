@@ -1,4 +1,6 @@
 
+const UNLOCK_AT = "2027-01-01T00:00:00+05:30";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -15,16 +17,20 @@ export default {
       return new Response(null, { status: 204 });
     }
 
-    if (request.method !== "POST") {
-      return reply({ error: "Method not allowed" }, 405);
+    if (
+      !env.RAZORPAY_KEY_ID ||
+      !env.RAZORPAY_KEY_SECRET ||
+      !env.PAYMENTS
+    ) {
+      return reply({ error: "Server configuration is incomplete" }, 500);
     }
 
-    if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
-      return reply({ error: "Payment configuration is missing" }, 500);
-    }
+    const razorpayAuth = "Basic " + btoa(
+      env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET
+    );
 
     try {
-      if (url.pathname === "/api/create-order") {
+      if (url.pathname === "/api/create-order" && request.method === "POST") {
         const body = await request.json();
         const name = String(body.name || "").trim();
 
@@ -32,26 +38,19 @@ export default {
           return reply({ error: "Please enter a valid name" }, 400);
         }
 
-        const auth = btoa(
-          env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET
-        );
-
-        const response = await fetch(
-          "https://api.razorpay.com/v1/orders",
-          {
-            method: "POST",
-            headers: {
-              "Authorization": "Basic " + auth,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              amount: 9900,
-              currency: "INR",
-              receipt: "SECRET2027-" + crypto.randomUUID(),
-              notes: { customer_name: name }
-            })
-          }
-        );
+        const response = await fetch("https://api.razorpay.com/v1/orders", {
+          method: "POST",
+          headers: {
+            "Authorization": razorpayAuth,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            amount: 9900,
+            currency: "INR",
+            receipt: "SECRET2027-" + crypto.randomUUID(),
+            notes: { customer_name: name }
+          })
+        });
 
         const order = await response.json();
 
@@ -65,20 +64,19 @@ export default {
         });
       }
 
-      if (url.pathname === "/api/verify-payment") {
+      if (url.pathname === "/api/verify-payment" && request.method === "POST") {
         const data = await request.json();
 
         const orderId = String(data.razorpay_order_id || "");
         const paymentId = String(data.razorpay_payment_id || "");
         const signature = String(data.razorpay_signature || "");
+        const name = String(data.name || "").trim();
 
-        if (!orderId || !paymentId || !signature) {
-          return reply({ success: false, error: "Missing payment details" }, 400);
+        if (!orderId || !paymentId || !signature || !name || name.length > 35) {
+          return reply({ error: "Missing payment details" }, 400);
         }
 
-        const message = orderId + "|" + paymentId;
-
-        const key = await crypto.subtle.importKey(
+        const hmacKey = await crypto.subtle.importKey(
           "raw",
           new TextEncoder().encode(env.RAZORPAY_KEY_SECRET),
           { name: "HMAC", hash: "SHA-256" },
@@ -88,39 +86,47 @@ export default {
 
         const signed = await crypto.subtle.sign(
           "HMAC",
-          key,
-          new TextEncoder().encode(message)
+          hmacKey,
+          new TextEncoder().encode(orderId + "|" + paymentId)
         );
 
         const expected = Array.from(new Uint8Array(signed))
           .map(b => b.toString(16).padStart(2, "0"))
           .join("");
 
-        if (
-          signature.length !== expected.length ||
-          !/^[0-9a-f]+$/i.test(signature)
-        ) {
-          return reply({ success: false, error: "Invalid signature" }, 400);
+        if (!/^[a-fA-F0-9]{64}$/.test(signature)) {
+          return reply({ error: "Invalid payment signature" }, 400);
         }
 
-        let diff = 0;
-        for (let i = 0; i < expected.length; i++) {
-          diff |= expected.charCodeAt(i) ^ signature.toLowerCase().charCodeAt(i);
+        let difference = 0;
+        for (let i = 0; i < 64; i++) {
+          difference |= expected.charCodeAt(i) ^
+            signature.toLowerCase().charCodeAt(i);
         }
 
-        if (diff !== 0) {
-          return reply({ success: false, error: "Payment verification failed" }, 400);
+        if (difference !== 0) {
+          return reply({ error: "Invalid payment signature" }, 400);
         }
 
-        const auth = btoa(
-          env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET
+        const orderResponse = await fetch(
+          "https://api.razorpay.com/v1/orders/" + encodeURIComponent(orderId),
+          { headers: { "Authorization": razorpayAuth } }
         );
+
+        const order = await orderResponse.json();
+
+        if (
+          !orderResponse.ok ||
+          order.amount !== 9900 ||
+          order.currency !== "INR" ||
+          String(order.notes?.customer_name || "").trim() !== name
+        ) {
+          return reply({ error: "Invalid order details" }, 400);
+        }
 
         const paymentResponse = await fetch(
           "https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId),
-          {
-            headers: { "Authorization": "Basic " + auth }
-          }
+          { headers: { "Authorization": razorpayAuth } }
         );
 
         const payment = await paymentResponse.json();
@@ -132,10 +138,63 @@ export default {
           payment.currency !== "INR" ||
           payment.status !== "captured"
         ) {
-          return reply({ success: false, error: "Payment is not captured" }, 400);
+          return reply({ error: "Payment could not be verified" }, 400);
         }
 
-        return reply({ success: true });
+        const existingToken = await env.PAYMENTS.get("payment:" + paymentId);
+
+        if (existingToken) {
+          return reply({
+            success: true,
+            accessToken: existingToken,
+            unlockAt: UNLOCK_AT
+          });
+        }
+
+        const accessToken = crypto.randomUUID() + "-" + crypto.randomUUID();
+
+        const record = {
+          name,
+          orderId,
+          paymentId,
+          verifiedAt: new Date().toISOString(),
+          unlockAt: UNLOCK_AT
+        };
+
+        await env.PAYMENTS.put("access:" + accessToken, JSON.stringify(record));
+        await env.PAYMENTS.put("payment:" + paymentId, accessToken);
+
+        return reply({
+          success: true,
+          accessToken,
+          unlockAt: UNLOCK_AT
+        });
+      }
+
+      if (url.pathname === "/api/access" && request.method === "GET") {
+        const token = (request.headers.get("Authorization") || "")
+          .replace(/^Bearer\s+/i, "")
+          .trim();
+
+        if (!/^[a-f0-9-]{70,80}$/i.test(token)) {
+          return reply({ error: "Invalid access token" }, 401);
+        }
+
+        const saved = await env.PAYMENTS.get("access:" + token);
+
+        if (!saved) {
+          return reply({ error: "Access not found" }, 403);
+        }
+
+        const record = JSON.parse(saved);
+        const unlocked = Date.now() >= Date.parse(record.unlockAt);
+
+        return reply({
+          success: true,
+          unlocked,
+          name: unlocked ? record.name : "",
+          unlockAt: record.unlockAt
+        });
       }
 
       return reply({ error: "Not found" }, 404);
