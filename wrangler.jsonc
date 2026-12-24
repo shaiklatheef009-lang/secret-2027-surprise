@@ -1,8 +1,11 @@
+
 {
   "name": "secret-2027-surprise",
-  "main": "worker.js",
+  "main": "./worker.js",
   "compatibility_date": "2026-12-24",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   }
 }
