@@ -9,211 +9,333 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;padding:25px 15px;
- color:white;text-align:center;font-family:Arial,sans-serif;
- background:radial-gradient(circle at top,#34204f,#090b20 70%);
- overflow-x:hidden
+  margin:0;min-height:100vh;padding:25px 15px;
+  color:white;text-align:center;font-family:Arial,sans-serif;
+  background:radial-gradient(circle at top,#342041,#090b20 70%);
+  overflow-x:hidden
 }
-main{max-width:500px;margin:auto}
-h1{font-size:42px;margin:15px 0}
-.sub{color:#ffe5a0;font-size:16px;line-height:1.6}
+main{max-width:500px;margin:auto;position:relative;z-index:2}
+h1{font-size:42px;margin:12px 0}
+.sub{color:#ffe5a0;line-height:1.7}
 .card{
- background:#ffffff12;border:1px solid #e6c6a466;
- border-radius:22px;padding:22px;margin:22px 0;
- box-shadow:0 10px 35px #0005
+  background:#ffffff12;border:1px solid #ffffff40;
+  border-radius:22px;padding:22px;margin:22px 0;
+  box-shadow:0 10px 35px #0005
 }
-.gift{font-size:100px;margin:15px;animation:float 2s infinite}
+.gift{font-size:85px;animation:float 2s infinite}
 @keyframes float{50%{transform:translateY(-12px)}}
 input{
- width:100%;padding:15px;border-radius:12px;
- border:1px solid #d9db76;font-size:17px;margin:12px 0;
- text-align:center
+  width:100%;padding:15px;border-radius:12px;
+  border:1px solid #ddd;font-size:17px;text-align:center;
+  margin:12px 0;color:#222
 }
 button{
- background:linear-gradient(135deg,#f5d36d,#ffe5a0,#d49b36);
- color:#241526;border:0;border-radius:12px;
- padding:15px 20px;font-weight:bold;font-size:17px;
- cursor:pointer;margin:8px 0;width:100%
+  background:linear-gradient(135deg,#ffbd36,#ff6584);
+  border:0;border-radius:12px;padding:15px 22px;
+  font-size:17px;font-weight:bold;color:#241526;
+  width:100%;cursor:pointer
 }
 button:disabled{opacity:.6}
-#message{font-size:19px;line-height:1.8;color:#fff0c0;margin-top:20px}
-#countdown{font-size:23px;color:#ffdb83;font-weight:bold}
-#hint{color:#ffe5a0}
-#surprise{display:none}
+#hint{color:#ffe5a0;line-height:1.6}
+#surprise,#waiting{display:none}
+#message{font-size:21px;line-height:1.8;color:#fff0c2}
+#countdown{font-size:25px;color:#ffdf83;font-weight:bold}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
 footer{font-size:12px;color:#aaa;margin:30px 0}
 </style>
 </head>
 <body>
 <canvas id="fireworks"></canvas>
+
 <main>
- <div class="sub">✨ A LITTLE MAGIC IS WAITING ✨</div>
- <h1>SECRET 2027</h1>
- <p class="sub">A special New Year surprise is waiting just for you!</p>
-
- <section class="card" id="purchase">
   <div class="gift">🎁</div>
-  <h2>Your Surprise Awaits!</h2>
-  <p class="sub">Enter your name and unlock your special greeting.</p>
-  <input id="name" maxlength="35" placeholder="Enter your name here">
-  <h2>Only ₹99</h2>
-  <button id="payButton" onclick="payNow()">Pay ₹99 & Unlock</button>
-  <p id="hint">Your surprise is waiting for you ❤️</p>
- </section>
+  <div class="sub">A LITTLE MAGIC IS WAITING ✨</div>
+  <h1>SECRET 2027</h1>
+  <p class="sub">A special New Year surprise is waiting just for you!</p>
 
- <section class="card" id="surprise">
-  <div class="gift">🎁✨</div>
-  <h2 id="heading">Your Surprise Is Ready!</h2>
-  <p id="message"></p>
- </section>
+  <section class="card" id="purchase">
+    <div class="gift">🎁</div>
+    <h2>Your Surprise Awaits!</h2>
+    <p class="sub">Enter your name and unlock your special greeting.</p>
+    <input id="customerName" maxlength="35"
+      placeholder="Enter your name here">
+    <h2>Only ₹99</h2>
+    <button id="payButton" onclick="payNow()">Pay ₹99 &amp; Unlock</button>
+    <p id="hint">Your surprise is waiting for you ❤️</p>
+  </section>
 
- <section class="card">
-  <h2>🎆 New Year Countdown</h2>
-  <div id="countdown">Loading...</div>
-  <p class="sub">Until December 31 midnight, 12:00 AM IST</p>
- </section>
- <footer>SECRET 2027 · Celebrate with happiness ❤️</footer>
+  <section class="card" id="waiting">
+    <div class="gift">🔒🎁</div>
+    <h2>Payment Successful!</h2>
+    <p class="sub">Your surprise is safely reserved.</p>
+    <p id="waitMessage">Your special surprise will unlock on December 31, 2026 at midnight (12:00 AM IST).</p>
+    <p class="sub">Please keep this browser's saved access. ❤️</p>
+  </section>
+
+  <section class="card" id="surprise">
+    <div class="gift">🎉🎁</div>
+    <h2 id="heading">Your Surprise Is Ready!</h2>
+    <p id="message"></p>
+    <h2>Happy New Year 2027! ❤️</h2>
+  </section>
+
+  <section class="card">
+    <h2>🕛 New Year Countdown</h2>
+    <div id="countdown">Loading...</div>
+    <p class="sub">Until January 1, 2027 midnight, 12:00 AM IST</p>
+  </section>
+
+  <footer>SECRET 2027 · Celebrate with happiness ❤️</footer>
 </main>
 
 <script>
-const target = new Date("2027-01-01T00:00:00+05:30").getTime();
+const UNLOCK_AT = new Date("2027-01-01T00:00:00+05:30").getTime();
 
-function tick(){
- const left=target-Date.now();
- if(left<=0){
-  document.getElementById("countdown").textContent="🎉 HAPPY NEW YEAR 2027!";
-  return;
- }
- const d=Math.floor(left/86400000);
- const h=Math.floor(left%86400000/3600000);
- const m=Math.floor(left%3600000/60000);
- const s=Math.floor(left%60000/1000);
- document.getElementById("countdown").textContent=
- `${d} Days · ${h} Hours · ${m} Minutes · ${s} Seconds`;
+const purchase = document.getElementById("purchase");
+const waiting = document.getElementById("waiting");
+const surprise = document.getElementById("surprise");
+const hint = document.getElementById("hint");
+const button = document.getElementById("payButton");
+
+function showWaiting(){
+  purchase.style.display = "none";
+  waiting.style.display = "block";
+  surprise.style.display = "none";
 }
-tick();setInterval(tick,1000);
+
+function showSurprise(name){
+  purchase.style.display = "none";
+  waiting.style.display = "none";
+  surprise.style.display = "block";
+
+  document.getElementById("heading").textContent =
+    "Dear " + name + " ❤️";
+
+  document.getElementById("message").textContent =
+    "Dear " + name +
+    ", may this New Year bring happiness, peace, success and beautiful memories into your life. You are special. May every new day bring you a reason to smile. Happy New Year 2027! ❤️";
+
+  startFireworks();
+}
+
+async function checkAccess(){
+  const token = localStorage.getItem("secret2027_access");
+
+  if(!token) return;
+
+  try{
+    const response = await fetch("/api/access", {
+      method:"GET",
+      headers:{"Authorization":"Bearer " + token}
+    });
+
+    const result = await response.json();
+
+    if(!response.ok || !result.success){
+      localStorage.removeItem("secret2027_access");
+      return;
+    }
+
+    if(result.unlocked){
+      showSurprise(result.name);
+    }else{
+      showWaiting();
+    }
+  }catch(error){
+    showWaiting();
+    document.getElementById("waitMessage").textContent =
+      "Your payment is saved. Please check your internet connection and reload this page.";
+  }
+}
 
 async function payNow(){
- const name=document.getElementById("name").value.trim();
- const button=document.getElementById("payButton");
- const hint=document.getElementById("hint");
+  const name = document.getElementById("customerName").value.trim();
 
- if(!name){alert("Please enter your name first!");return;}
- button.disabled=true;
- button.textContent="Please wait...";
- hint.textContent="Connecting to secure payment...";
-
- try{
-  const response=await fetch("/api/create-order",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({name})
-  });
-  const order=await response.json();
-  if(!response.ok || !order.id || !order.keyId){
-   throw new Error(order.error || "Payment setup is not ready.");
+  if(!name || name.length > 35){
+    hint.textContent = "Please enter your name (maximum 35 characters).";
+    return;
   }
 
-  const options={
-   key:order.keyId,
-   amount:9900,
-   currency:"INR",
-   name:"SECRET 2027",
-   description:"New Year Surprise",
-   order_id:order.id,
-   prefill:{name:name},
-   theme:{color:"#d49b36"},
-   handler:async function(payment){
-    hint.textContent="Verifying your payment...";
-    const verify=await fetch("/api/verify-payment",{
-     method:"POST",
-     headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({
-      name:name,
-      razorpay_order_id:payment.razorpay_order_id,
-      razorpay_payment_id:payment.razorpay_payment_id,
-      razorpay_signature:payment.razorpay_signature
-     })
+  if(typeof Razorpay === "undefined"){
+    hint.textContent = "Payment service is not available. Please try again.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Please wait...";
+  hint.textContent = "Connecting to secure payment...";
+
+  try{
+    const orderResponse = await fetch("/api/create-order", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:name})
     });
-    const result=await verify.json();
-    if(!verify.ok || !result.success){
-     hint.textContent="Payment verification failed. Please contact support.";
-     return;
+
+    const order = await orderResponse.json();
+
+    if(!orderResponse.ok || !order.id || !order.keyId){
+      throw new Error(order.error || "Could not create payment order.");
     }
-    document.getElementById("purchase").style.display="none";
-    document.getElementById("surprise").style.display="block";
-    document.getElementById("heading").textContent="Dear "+name+" ❤️";
-    document.getElementById("message").innerHTML=
-     "May 2027 bring new dreams, beautiful moments, endless happiness and success into your life. ❤️<br><br>"+
-     "You are special. Never stop smiling! ✨<br><br>"+
-     "Happy New Year 2027! 🎉";
-    startFireworks();
-   },
-   modal:{ondismiss:function(){
-    button.disabled=false;
-    button.textContent="Pay ₹99 & Unlock";
-    hint.textContent="Payment was not completed. You can try again.";
-   }}
-  };
-  const checkout=new Razorpay(options);
-  checkout.on("payment.failed",function(){
-   hint.textContent="Payment failed. Please try again.";
-   button.disabled=false;
-   button.textContent="Pay ₹99 & Unlock";
-  });
-  checkout.open();
- }catch(error){
-  hint.textContent=error.message || "Payment service is not ready yet.";
-  button.disabled=false;
-  button.textContent="Pay ₹99 & Unlock";
- }
+
+    const options = {
+      key:order.keyId,
+      amount:9900,
+      currency:"INR",
+      name:"SECRET 2027",
+      description:"New Year Surprise",
+      order_id:order.id,
+      prefill:{name:name},
+      theme:{color:"#ffbd36"},
+
+      handler:async function(payment){
+        hint.textContent = "Verifying your payment securely...";
+
+        try{
+          const verifyResponse = await fetch("/api/verify-payment", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+              name:name,
+              razorpay_order_id:payment.razorpay_order_id,
+              razorpay_payment_id:payment.razorpay_payment_id,
+              razorpay_signature:payment.razorpay_signature
+            })
+          });
+
+          const result = await verifyResponse.json();
+
+          if(!verifyResponse.ok || !result.success || !result.accessToken){
+            throw new Error(result.error || "Payment verification failed.");
+          }
+
+          localStorage.setItem("secret2027_access", result.accessToken);
+          showWaiting();
+          await checkAccess();
+
+        }catch(error){
+          hint.textContent = error.message || "Verification failed. Please contact support.";
+          button.disabled = false;
+          button.textContent = "Pay ₹99 & Unlock";
+        }
+      },
+
+      modal:{
+        ondismiss:function(){
+          hint.textContent = "Payment was not completed. You can try again.";
+          button.disabled = false;
+          button.textContent = "Pay ₹99 & Unlock";
+        }
+      }
+    };
+
+    const checkout = new Razorpay(options);
+
+    checkout.on("payment.failed", function(){
+      hint.textContent = "Payment failed. Please try again.";
+      button.disabled = false;
+      button.textContent = "Pay ₹99 & Unlock";
+    });
+
+    checkout.open();
+
+  }catch(error){
+    hint.textContent = error.message || "Payment service is not ready. Please try again.";
+    button.disabled = false;
+    button.textContent = "Pay ₹99 & Unlock";
+  }
 }
 
-const canvas=document.getElementById("fireworks");
-const ctx=canvas.getContext("2d");
-let particles=[];
-function resize(){
- canvas.width=innerWidth;
- canvas.height=innerHeight;
+function updateCountdown(){
+  const remaining = UNLOCK_AT - Date.now();
+  const display = document.getElementById("countdown");
+
+  if(remaining <= 0){
+    display.textContent = "Happy New Year 2027! 🎉";
+    checkAccess();
+    return;
+  }
+
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+
+  display.textContent =
+    days + "d " + hours + "h " + minutes + "m " + seconds + "s";
 }
-resize();addEventListener("resize",resize);
+
+setInterval(updateCountdown,1000);
+setInterval(checkAccess,30000);
+updateCountdown();
+checkAccess();
+
+/* Fireworks */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+let particles = [];
+let running = false;
+
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize",resize);
 
 function burst(){
- const x=Math.random()*canvas.width;
- const y=Math.random()*canvas.height*.55;
- for(let i=0;i<55;i++){
-  const a=Math.PI*2*i/55;
-  const speed=2+Math.random()*4;
-  particles.push({
-   x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-   life:65,color:["#ffd36a","#ff6688","#8eeaff","#ffffff"][Math.floor(Math.random()*4)]
-  });
- }
+  const x = Math.random() * canvas.width;
+  const y = Math.random() * canvas.height * .55;
+
+  for(let i=0;i<55;i++){
+    const angle = Math.PI * 2 * i / 55;
+    const speed = 2 + Math.random() * 4;
+
+    particles.push({
+      x:x,y:y,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed,
+      life:65,
+      color:["#ffd36a","#ff6688","#8eeaff","#ffffff"][Math.floor(Math.random()*4)]
+    });
+  }
 }
-let running=false;
+
 function animate(){
- if(!running)return;
- ctx.clearRect(0,0,canvas.width,canvas.height);
- particles=particles.filter(p=>p.life>0);
- particles.forEach(p=>{
-  p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.life--;
-  ctx.globalAlpha=p.life/65;
-  ctx.fillStyle=p.color;
-  ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();
- });
- ctx.globalAlpha=1;
- requestAnimationFrame(animate);
+  if(!running) return;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles = particles.filter(p=>p.life>0);
+
+  particles.forEach(p=>{
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += .025;
+    p.life--;
+
+    ctx.globalAlpha = p.life/65;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,3,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animate);
 }
+
 function startFireworks(){
- if(running)return;
- running=true;animate();
- let count=0;
- const timer=setInterval(()=>{
-  burst();count++;
-  if(count>=12)clearInterval(timer);
- },450);
+  if(running) return;
+  running = true;
+  animate();
+
+  let count = 0;
+  const timer = setInterval(()=>{
+    burst();
+    count++;
+    if(count>=12) clearInterval(timer);
+  },450);
 }
 </script>
- <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "74f9717de0884f7ca8d6b19d0afbfffb"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
