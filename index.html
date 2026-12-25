@@ -295,9 +295,22 @@ function showSurprise(name){
   purchaseCard.style.display = "none";
   surprise.style.display = "block";
 
-  document.getElementById("surpriseMessage").textContent =
-    "Dear " + name + ", may this New Year bring beautiful moments, endless smiles and wonderful memories. You deserve all the happiness in the world! ❤️";
-
+  
+const messages = [
+  "May this New Year bring you endless happiness and beautiful memories. ❤️",
+  "You are special. May every day of this New Year bring you a reason to smile. 💖",
+  "A fresh year, a fresh beginning, and countless beautiful moments await you. ✨",
+  "May your dreams come true and your heart always stay happy. 💝",
+  "You deserve love, peace, success, and all the happiness in the world. ❤️",
+  "May this year fill your life with unforgettable surprises and sweet memories. 🎁",
+  "Never stop smiling. The world is brighter with you in it. 😊",
+  "May every new sunrise bring hope, courage, and happiness into your life. 🌅",
+  "You are one of a kind. Keep shining and making beautiful memories. 🌟",
+  "Wishing you a year full of love, laughter, and wonderful surprises. 🎉"
+];
+const message = messages[Math.floor(Math.random() * messages.length)];
+document.getElementById("surpriseMessage").textContent =
+  "Dear " + name + ", " + message;
   startFireworks();
 }
 
