@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,111 +10,60 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  font-family:Arial,sans-serif;
-  color:white;
-  text-align:center;
+  margin:0;min-height:100vh;font-family:Arial,sans-serif;
+  color:white;text-align:center;
   background:linear-gradient(145deg,#100d25,#211a3b,#080b20);
   padding:25px 15px;
 }
 .card{
-  max-width:650px;
-  margin:20px auto;
-  padding:35px 25px;
-  border:1px solid #ffffff35;
-  border-radius:30px;
+  max-width:650px;margin:20px auto;padding:35px 25px;
+  border:1px solid #ffffff35;border-radius:30px;
   background:linear-gradient(145deg,#302642,#171c32);
   box-shadow:0 15px 40px #0008;
 }
-.gift{
-  font-size:95px;
-  animation:bounce 2s infinite;
-}
+.gift{font-size:95px;animation:bounce 2s infinite}
 @keyframes bounce{
   0%,100%{transform:translateY(0)}
   50%{transform:translateY(-14px)}
 }
 h1{font-size:34px;margin:20px 0}
-.subtitle{
-  color:#ffe7a0;
-  font-size:21px;
-  line-height:1.6;
-}
+.subtitle{color:#ffe7a0;font-size:21px;line-height:1.6}
 input{
-  width:100%;
-  padding:18px;
-  margin:25px 0;
-  border:0;
-  border-radius:15px;
-  font-size:20px;
-  text-align:center;
+  width:100%;padding:18px;margin:25px 0;border:0;
+  border-radius:15px;font-size:20px;text-align:center;
 }
-.price{
-  font-size:35px;
-  font-weight:bold;
-  margin:10px;
-}
+.price{font-size:35px;font-weight:bold;margin:10px}
 button{
-  width:100%;
-  padding:18px;
-  border:0;
-  border-radius:15px;
-  font-size:22px;
-  font-weight:bold;
-  color:#25152b;
+  width:100%;padding:18px;border:0;border-radius:15px;
+  font-size:22px;font-weight:bold;color:#25152b;
   background:linear-gradient(90deg,#ffb000,#ff4f87);
   cursor:pointer;
 }
 button:disabled{opacity:.6}
-#status{
-  color:#ffe6a0;
-  font-size:17px;
-  line-height:1.6;
-  margin-top:22px;
+.share-button{
+  margin-top:15px;
+  color:white;
+  background:linear-gradient(90deg,#168b64,#087caa);
+  font-size:19px;
 }
+#status{color:#ffe6a0;font-size:17px;line-height:1.6;margin-top:22px}
 .countdown{
-  max-width:650px;
-  margin:35px auto;
-  padding:35px 20px;
-  border:1px solid #ffffff35;
-  border-radius:30px;
-  background:#1a2038;
+  max-width:650px;margin:35px auto;padding:35px 20px;
+  border:1px solid #ffffff35;border-radius:30px;background:#1a2038;
 }
-#countdown{
-  color:#ffdc70;
-  font-size:35px;
-  font-weight:bold;
-  margin:25px 0;
-}
+#countdown{color:#ffdc70;font-size:35px;font-weight:bold;margin:25px 0}
 #surprise{
-  display:none;
-  max-width:650px;
-  margin:25px auto;
-  padding:35px 20px;
-  border-radius:30px;
-  background:linear-gradient(145deg,#4b235d,#151c3a);
-  border:1px solid #ffffff55;
-  box-shadow:0 15px 40px #0008;
+  display:none;max-width:650px;margin:25px auto;padding:35px 20px;
+  border-radius:30px;background:linear-gradient(145deg,#4b235d,#151c3a);
+  border:1px solid #ffffff55;box-shadow:0 15px 40px #0008;
 }
 #surprise h2{font-size:32px}
-#surpriseMessage{
-  color:#ffe8a5;
-  font-size:23px;
-  line-height:1.7;
-}
+#surpriseMessage{color:#ffe8a5;font-size:23px;line-height:1.7}
 #fireworks{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  z-index:10;
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:10;
 }
-footer{
-  color:#aaa;
-  margin:45px 0 20px;
-}
+footer{color:#aaa;margin:45px 0 20px}
 </style>
 </head>
 
@@ -124,18 +74,10 @@ footer{
 <div class="card" id="purchaseCard">
   <div class="gift">🎁</div>
   <h1>Your Surprise Awaits!</h1>
+  <p class="subtitle">Enter your name and unlock your special greeting.</p>
 
-  <p class="subtitle">
-    Enter your name and unlock your special greeting.
-  </p>
-
-  <input
-    id="customerName"
-    type="text"
-    maxlength="35"
-    placeholder="Enter your name here"
-    autocomplete="name"
-  >
+  <input id="customerName" type="text" maxlength="35"
+    placeholder="Enter your name here" autocomplete="name">
 
   <div class="price">Only ₹99</div>
 
@@ -144,14 +86,16 @@ footer{
   </button>
 
   <div id="status">Your surprise is waiting for you ❤️</div>
+
+  <button class="share-button" onclick="shareWebsite()">
+    📲 Share SECRET 2027
+  </button>
 </div>
 
 <div class="countdown">
   <h1>🕛 New Year Countdown</h1>
   <div id="countdown">Loading...</div>
-  <p class="subtitle">
-    Until January 1, 2027 midnight, 12:00 AM IST
-  </p>
+  <p class="subtitle">Until January 1, 2027 midnight, 12:00 AM IST</p>
 </div>
 
 <div id="surprise">
@@ -159,11 +103,13 @@ footer{
   <h2>Happy New Year 2027!</h2>
   <p id="surpriseMessage"></p>
   <p class="subtitle">Wishing you a year full of love, joy and happiness ❤️</p>
+
+  <button class="share-button" onclick="shareWebsite()">
+    🎉 Share Your Surprise
+  </button>
 </div>
 
-<footer>
-  SECRET 2027 · Celebrate with happiness ❤️
-</footer>
+<footer>SECRET 2027 · Celebrate with happiness ❤️</footer>
 
 <script>
 const UNLOCK_AT = new Date("2027-01-01T00:00:00+05:30").getTime();
@@ -176,6 +122,35 @@ const surprise = document.getElementById("surprise");
 
 function showStatus(message){
   statusBox.textContent = message;
+}
+
+/* SHARE WEBSITE */
+async function shareWebsite(){
+  const shareData = {
+    title: "SECRET 2027 - Your Surprise Awaits!",
+    text: "🎁 Discover your special New Year 2027 surprise! Visit SECRET 2027 ❤️",
+    url: window.location.origin
+  };
+
+  try{
+    if(navigator.share){
+      await navigator.share(shareData);
+    }else{
+      const whatsappUrl =
+        "https://wa.me/?text=" +
+        encodeURIComponent(shareData.text + " " + shareData.url);
+
+      window.open(whatsappUrl,"_blank");
+    }
+  }catch(error){
+    if(error.name !== "AbortError"){
+      const whatsappUrl =
+        "https://wa.me/?text=" +
+        encodeURIComponent(shareData.text + " " + shareData.url);
+
+      window.open(whatsappUrl,"_blank");
+    }
+  }
 }
 
 async function startPayment(){
@@ -284,7 +259,6 @@ async function startPayment(){
 
 async function checkAccess(){
   const token = localStorage.getItem("secret2027_token");
-
   if(!token) return;
 
   try{
@@ -348,7 +322,6 @@ function updateCountdown(){
 
 setInterval(updateCountdown,1000);
 setInterval(checkAccess,30000);
-
 updateCountdown();
 checkAccess();
 
@@ -374,8 +347,7 @@ function burst(){
     const speed = 2 + Math.random() * 4;
 
     particles.push({
-      x:x,
-      y:y,
+      x:x,y:y,
       vx:Math.cos(angle)*speed,
       vy:Math.sin(angle)*speed,
       life:65,
@@ -390,7 +362,6 @@ function animate(){
   if(!running) return;
 
   ctx.clearRect(0,0,canvas.width,canvas.height);
-
   particles = particles.filter(p=>p.life>0);
 
   particles.forEach(p=>{
